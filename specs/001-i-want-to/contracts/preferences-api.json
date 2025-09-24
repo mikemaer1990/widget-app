@@ -1,0 +1,215 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "User Preferences API",
+    "version": "1.0.0",
+    "description": "API for managing user preferences and application settings"
+  },
+  "paths": {
+    "/api/preferences": {
+      "get": {
+        "summary": "Get user preferences",
+        "responses": {
+          "200": {
+            "description": "Current user preferences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPreferences"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Update user preferences",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePreferencesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Preferences updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPreferences"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid preferences data"
+          }
+        }
+      }
+    },
+    "/api/preferences/reset": {
+      "post": {
+        "summary": "Reset preferences to defaults",
+        "responses": {
+          "200": {
+            "description": "Preferences reset successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPreferences"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "UserPreferences": {
+        "type": "object",
+        "required": ["id", "dashboardLayout", "systemIntegration", "refreshIntervals"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": ["main"]
+          },
+          "dashboardLayout": {
+            "$ref": "#/components/schemas/DashboardLayout"
+          },
+          "systemIntegration": {
+            "$ref": "#/components/schemas/SystemIntegration"
+          },
+          "refreshIntervals": {
+            "$ref": "#/components/schemas/RefreshIntervals"
+          },
+          "apiKeys": {
+            "$ref": "#/components/schemas/ApiKeys"
+          },
+          "lastWindowState": {
+            "$ref": "#/components/schemas/WindowState"
+          }
+        }
+      },
+      "UpdatePreferencesRequest": {
+        "type": "object",
+        "properties": {
+          "dashboardLayout": {
+            "$ref": "#/components/schemas/DashboardLayout"
+          },
+          "systemIntegration": {
+            "$ref": "#/components/schemas/SystemIntegration"
+          },
+          "refreshIntervals": {
+            "$ref": "#/components/schemas/RefreshIntervals"
+          },
+          "apiKeys": {
+            "$ref": "#/components/schemas/ApiKeys"
+          }
+        }
+      },
+      "DashboardLayout": {
+        "type": "object",
+        "required": ["gridSize", "showGrid", "darkMode"],
+        "properties": {
+          "gridSize": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 50
+          },
+          "showGrid": {
+            "type": "boolean"
+          },
+          "darkMode": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SystemIntegration": {
+        "type": "object",
+        "required": ["startWithWindows", "minimizeToTray", "showNotifications"],
+        "properties": {
+          "startWithWindows": {
+            "type": "boolean"
+          },
+          "minimizeToTray": {
+            "type": "boolean"
+          },
+          "showNotifications": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RefreshIntervals": {
+        "type": "object",
+        "required": ["stocks", "sports", "weather", "quotes"],
+        "properties": {
+          "stocks": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 60,
+            "description": "Refresh interval in minutes"
+          },
+          "sports": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "weather": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "quotes": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 60
+          }
+        }
+      },
+      "ApiKeys": {
+        "type": "object",
+        "properties": {
+          "alphaVantage": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[A-Z0-9]{16}$"
+          },
+          "openWeatherMap": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-f0-9]{32}$"
+          }
+        }
+      },
+      "WindowState": {
+        "type": "object",
+        "required": ["width", "height", "x", "y", "isMaximized"],
+        "properties": {
+          "width": {
+            "type": "number",
+            "minimum": 400
+          },
+          "height": {
+            "type": "number",
+            "minimum": 300
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "isMaximized": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

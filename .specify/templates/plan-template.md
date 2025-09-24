@@ -47,7 +47,11 @@
 ## Constitution Check
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- [ ] **Desktop-First Design**: All UI components optimized for desktop interaction (mouse, keyboard, window management)
+- [ ] **Performance & Responsiveness**: Meets 60 FPS, <2s startup, <200MB memory, <500ms operations targets
+- [ ] **Test-Driven Development**: Tests written and approved before implementation begins
+- [ ] **Cross-Platform Compatibility**: No Windows-only dependencies without justified alternatives
+- [ ] **User Experience & Accessibility**: Keyboard navigation, screen reader support, error handling defined
 
 ## Project Structure
 
@@ -209,4 +213,4 @@ ios/ or android/
 - [ ] Complexity deviations documented
 
 ---
-*Based on Constitution v2.1.1 - See `/memory/constitution.md`*
+*Based on Constitution v1.0.0 - See `/memory/constitution.md`*

@@ -1,0 +1,322 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Dashboard Widget API",
+    "version": "1.0.0",
+    "description": "Internal API contracts for dashboard widget management"
+  },
+  "paths": {
+    "/api/widgets": {
+      "get": {
+        "summary": "Get all widgets",
+        "responses": {
+          "200": {
+            "description": "List of all widgets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Widget"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a new widget",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWidgetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Widget created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Widget"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid widget configuration"
+          }
+        }
+      }
+    },
+    "/api/widgets/{widgetId}": {
+      "get": {
+        "summary": "Get widget by ID",
+        "parameters": [
+          {
+            "name": "widgetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Widget details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Widget"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Widget not found"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update widget",
+        "parameters": [
+          {
+            "name": "widgetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWidgetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Widget updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Widget"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Widget not found"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete widget",
+        "parameters": [
+          {
+            "name": "widgetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Widget deleted successfully"
+          },
+          "404": {
+            "description": "Widget not found"
+          }
+        }
+      }
+    },
+    "/api/widgets/{widgetId}/data": {
+      "get": {
+        "summary": "Get widget data",
+        "parameters": [
+          {
+            "name": "widgetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Force refresh from API"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Widget data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WidgetData"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Widget not found"
+          },
+          "503": {
+            "description": "External API unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Widget": {
+        "type": "object",
+        "required": ["id", "type", "position", "size", "isVisible", "config"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique widget identifier"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["stocks", "sports", "weather", "quotes", "daylight"]
+          },
+          "position": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "size": {
+            "$ref": "#/components/schemas/Size"
+          },
+          "isVisible": {
+            "type": "boolean"
+          },
+          "config": {
+            "type": "object",
+            "description": "Type-specific configuration"
+          },
+          "lastUpdated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isLoading": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "CreateWidgetRequest": {
+        "type": "object",
+        "required": ["type", "position", "size"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["stocks", "sports", "weather", "quotes", "daylight"]
+          },
+          "position": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "size": {
+            "$ref": "#/components/schemas/Size"
+          },
+          "config": {
+            "type": "object",
+            "description": "Initial widget configuration"
+          }
+        }
+      },
+      "UpdateWidgetRequest": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "size": {
+            "$ref": "#/components/schemas/Size"
+          },
+          "isVisible": {
+            "type": "boolean"
+          },
+          "config": {
+            "type": "object"
+          }
+        }
+      },
+      "Position": {
+        "type": "object",
+        "required": ["x", "y"],
+        "properties": {
+          "x": {
+            "type": "number",
+            "minimum": 0
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "Size": {
+        "type": "object",
+        "required": ["width", "height"],
+        "properties": {
+          "width": {
+            "type": "number",
+            "minimum": 50,
+            "maximum": 800
+          },
+          "height": {
+            "type": "number",
+            "minimum": 50,
+            "maximum": 600
+          }
+        }
+      },
+      "WidgetData": {
+        "type": "object",
+        "required": ["widgetId", "data", "lastUpdated", "isStale"],
+        "properties": {
+          "widgetId": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "description": "Widget-specific data structure"
+          },
+          "lastUpdated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isStale": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string",
+            "enum": ["cache", "api"]
+          }
+        }
+      }
+    }
+  }
+}

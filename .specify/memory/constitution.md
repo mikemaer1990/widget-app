@@ -1,50 +1,48 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+Version change: Template → 1.0.0
+Added sections:
+  - Core Principles: I. Desktop-First Design, II. Performance & Responsiveness, III. Test-Driven Development, IV. Cross-Platform Compatibility, V. User Experience & Accessibility
+  - Security Requirements
+  - Development Workflow
+  - Governance
+Templates requiring updates:
+  ✅ .specify/templates/plan-template.md - Constitution Check section updated, version reference updated
+  ✅ .specify/templates/spec-template.md - No updates needed, aligns with principles
+  ✅ .specify/templates/tasks-template.md - No updates needed, aligns with TDD principle
+  ✅ .claude/commands/constitution.md - No updates needed, generic guidance
+Follow-up TODOs: None
+-->
+
+# Windows Dashboard Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Desktop-First Design
+Every component and feature MUST be optimized for desktop interaction patterns. Mouse navigation, keyboard shortcuts, and window management are primary concerns. Touch interaction is secondary. All UI elements MUST be appropriately sized for desktop use (minimum 24px click targets, proper spacing for mouse precision).
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Performance & Responsiveness
+Application MUST maintain 60 FPS during all animations and transitions. Startup time MUST be under 2 seconds on modern hardware. Memory usage MUST NOT exceed 200MB baseline. All data operations MUST complete within 500ms or show progress indicators. Background tasks MUST NOT block the UI thread.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Test-Driven Development (NON-NEGOTIABLE)
+TDD mandatory: Tests written → User approved → Tests fail → Then implement. Red-Green-Refactor cycle strictly enforced. Every feature MUST have unit tests achieving 90%+ coverage. Integration tests required for all data flows and user interactions. Performance tests required for all optimization targets.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Cross-Platform Compatibility
+Application MUST run on Windows 10+ as primary target. Code MUST be structured to enable future macOS and Linux ports. All platform-specific code MUST be abstracted behind interfaces. File paths, networking, and system APIs MUST use cross-platform abstractions. No Windows-only dependencies without justified alternatives.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. User Experience & Accessibility
+Application MUST be fully keyboard navigable. Screen reader compatibility required via semantic markup and ARIA labels. High contrast mode support mandatory. Font scaling MUST respect system preferences. Error messages MUST be user-friendly with actionable guidance. Loading states and feedback MUST be immediate and clear.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Security Requirements
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+All user data MUST be encrypted at rest using industry-standard algorithms. Network communications MUST use HTTPS/TLS 1.3+. Input validation required on all user-provided data. No credentials or sensitive data stored in plaintext. Audit logging required for all data access and modifications. Regular security dependency updates mandatory.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Development Workflow
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Code reviews MUST verify compliance with all constitutional principles. Automated testing MUST pass before any merge. Performance benchmarks MUST be validated for performance-critical changes. Breaking changes require architectural review and migration plan. All commits MUST include issue reference and follow conventional commit format.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all other development practices and guidelines. Amendments require documentation of impact, approval from project maintainers, and migration plan for existing code. All PRs and code reviews MUST verify constitutional compliance. Complexity deviations MUST be explicitly justified against simpler alternatives. Use `.claude/commands/` for runtime development guidance and agent instructions.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2025-09-23 | **Last Amended**: 2025-09-23
