@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { useDrag, useDrop } from 'react-dnd';
+import React, { useRef, useState, useEffect } from 'react';
+import { useDrag } from 'react-dnd';
 import { Widget } from '../models/Widget';
 
 export interface WidgetContainerProps {
@@ -12,6 +12,9 @@ export interface WidgetContainerProps {
   onSelect?: (id: string) => void;
   isSelected?: boolean;
   className?: string;
+  onDragStart?: (widgetId: string) => void;
+  onDragEnd?: (widgetId: string) => void;
+  draggedWidget?: string | null;
 }
 
 interface DragItem {
@@ -32,6 +35,9 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
   onSelect,
   isSelected = false,
   className = '',
+  onDragStart,
+  onDragEnd,
+  draggedWidget,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -44,53 +50,37 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
   } | null>(null);
 
   // Drag functionality
-  const [{ opacity }, drag] = useDrag(
-    () => ({
-      type: WIDGET_TYPE,
-      item: { type: WIDGET_TYPE, id: widget.id, widget },
-      canDrag: isEditMode,
-      collect: monitor => ({
-        opacity: monitor.isDragging() ? 0.5 : 1,
-      }),
-      begin: () => {
-        setIsDragging(true);
-      },
-      end: () => {
-        setIsDragging(false);
-      },
+  const [{ opacity }, drag] = useDrag({
+    type: WIDGET_TYPE,
+    item: { type: WIDGET_TYPE, id: widget.id, widget },
+    canDrag: isEditMode,
+    begin: () => {
+      console.log('🚀 Drag started for widget:', widget.id);
+      onDragStart?.(widget.id);
+      return { type: WIDGET_TYPE, id: widget.id, widget };
+    },
+    end: (item, monitor) => {
+      console.log('🏁 Drag ended for widget:', widget.id, {
+        didDrop: monitor.didDrop(),
+        dropResult: monitor.getDropResult(),
+      });
+      onDragEnd?.(widget.id);
+    },
+    collect: monitor => ({
+      opacity: monitor.isDragging() ? 0.5 : 1,
     }),
-    [widget, isEditMode]
-  );
+  });
 
-  // Drop functionality
-  const [, drop] = useDrop(
-    () => ({
-      accept: WIDGET_TYPE,
-      drop: (item: DragItem, monitor) => {
-        if (!ref.current || !isEditMode) return;
+  // Track drag state changes with useEffect
+  useEffect(() => {
+    const newIsDragging = opacity === 0.5;
+    if (newIsDragging !== isDragging) {
+      setIsDragging(newIsDragging);
+    }
+  }, [opacity, isDragging]);
 
-        const delta = monitor.getDifferenceFromInitialOffset();
-        if (!delta) return;
-
-        const newX =
-          Math.round((widget.position.x + delta.x) / gridSize) * gridSize;
-        const newY =
-          Math.round((widget.position.y + delta.y) / gridSize) * gridSize;
-
-        // Ensure widget stays within bounds
-        const boundedX = Math.max(0, newX);
-        const boundedY = Math.max(0, newY);
-
-        if (boundedX !== widget.position.x || boundedY !== widget.position.y) {
-          onMove?.(widget.id, boundedX, boundedY);
-        }
-      },
-    }),
-    [widget, isEditMode, gridSize, onMove]
-  );
-
-  // Combine drag and drop refs
-  drag(drop(ref));
+  // Only use drag ref - no drop functionality to avoid conflicts
+  drag(ref);
 
   // Resize functionality
   const handleResizeStart = (event: React.MouseEvent) => {
@@ -175,6 +165,9 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
         height: widget.size.height,
         opacity,
         zIndex: isDragging || isSelected ? 1000 : 1,
+        // Disable pointer events for non-dragged widgets when any widget is being dragged
+        // This allows the dashboard drop zone to receive mouse events in "empty" areas
+        pointerEvents: draggedWidget && draggedWidget !== widget.id ? 'none' : 'auto',
       }}
       onClick={handleClick}
       data-widget-id={widget.id}

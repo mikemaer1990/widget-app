@@ -15,13 +15,16 @@ function App() {
   const [isEditMode, setIsEditMode] = useState(false);
 
   const handleWidgetMove = (id: string, x: number, y: number) => {
-    setWidgets(prev =>
-      prev.map(widget =>
+    console.log(`🔄 handleWidgetMove called: id=${id}, x=${x}, y=${y}`);
+    setWidgets(prev => {
+      const newWidgets = prev.map(widget =>
         widget.id === id
           ? { ...widget, position: { x, y }, updatedAt: new Date() }
           : widget
-      )
-    );
+      );
+      console.log(`✅ State updated for widget ${id}`);
+      return newWidgets;
+    });
   };
 
   const handleWidgetResize = (id: string, width: number, height: number) => {
@@ -62,66 +65,80 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header Controls */}
-      <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-white shadow-lg rounded-lg px-4 py-2 flex items-center gap-4">
-        <h1 className="text-lg font-semibold text-gray-900">
-          Windows Dashboard
-        </h1>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setIsEditMode(!isEditMode)}
-            className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
-              isEditMode
-                ? 'bg-blue-500 text-white'
-                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-            }`}
-          >
-            {isEditMode ? 'Exit Edit' : 'Edit Mode'}
-          </button>
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      {/* Integrated Application Header */}
+      <header className="bg-gradient-to-r from-gray-50 to-white border-b border-gray-200 shadow-sm px-6 py-4 flex items-center justify-between min-h-[64px]">
+        {/* Left Section - App Identity */}
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-sm">
+              <span className="text-white text-sm font-bold">D</span>
+            </div>
+            <h1 className="text-xl font-bold text-gray-900 tracking-tight">
+              Dashboard
+            </h1>
+          </div>
+          <div className="hidden sm:flex items-center gap-2 text-sm text-gray-500 bg-gray-100 px-3 py-1.5 rounded-full border">
+            <span className="text-base">🌤️</span>
+            <span className="font-medium">Connected</span>
+          </div>
+        </div>
+
+        {/* Center Section - Status Indicators */}
+        <div className="flex items-center gap-3">
+          {isEditMode && (
+            <div className="flex items-center gap-2 bg-blue-50 border border-blue-200 text-blue-700 px-4 py-2 rounded-full text-sm font-medium shadow-sm">
+              <span className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
+              Edit Mode Active
+            </div>
+          )}
+        </div>
+
+        {/* Right Section - Controls */}
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex text-sm text-gray-500 bg-gray-100 px-3 py-1.5 rounded-full border font-medium">
+            {widgets.length} widget{widgets.length !== 1 ? 's' : ''}
+          </div>
 
           {isEditMode && (
             <button
               onClick={() => handleAddWidget('stocks', { x: 100, y: 100 })}
-              className="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-md text-sm font-medium transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-full text-sm font-medium transition-all duration-200 shadow-sm hover:shadow-md"
               title="Add new widget"
             >
-              + Add Widget
+              <span className="text-lg">+</span>
+              <span className="hidden sm:inline">Add Widget</span>
             </button>
           )}
 
-          <div className="text-sm text-gray-500">{widgets.length} widgets</div>
+          <button
+            onClick={() => setIsEditMode(!isEditMode)}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 shadow-sm hover:shadow-md ${
+              isEditMode
+                ? 'bg-blue-500 text-white hover:bg-blue-600'
+                : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
+            }`}
+          >
+            {isEditMode ? 'Exit Edit' : 'Edit Mode'}
+          </button>
         </div>
-      </div>
+      </header>
 
-      {/* Dashboard */}
-      <Dashboard
-        widgets={widgets}
-        preferences={preferences}
-        isEditMode={isEditMode}
-        onWidgetMove={handleWidgetMove}
-        onWidgetResize={handleWidgetResize}
-        onWidgetDelete={handleWidgetDelete}
-        onWidgetToggleVisibility={handleWidgetToggleVisibility}
-        onWidgetEdit={handleWidgetEdit}
-        onAddWidget={handleAddWidget}
-        className="pt-20"
-      />
-
-      {/* Instructions */}
-      <div className="fixed bottom-4 left-4 bg-white shadow-lg rounded-lg p-4 max-w-sm">
-        <h3 className="font-medium text-gray-900 mb-2">Instructions</h3>
-        <ul className="text-sm text-gray-600 space-y-1">
-          <li>• Toggle &ldquo;Edit Mode&rdquo; to move and resize widgets</li>
-          <li>• In edit mode, click widgets to select them</li>
-          <li>• Double-click empty space to add widgets</li>
-          <li>• Drag widgets to move them</li>
-          <li>• Drag resize handles to change size</li>
-        </ul>
-        <div className="mt-3 text-xs text-gray-500">
-          Note: Add API keys in the sample data to see live data
-        </div>
-      </div>
+      {/* Main Content Area */}
+      <main className="flex-1 overflow-auto">
+        <Dashboard
+          widgets={widgets}
+          preferences={preferences}
+          isEditMode={isEditMode}
+          onWidgetMove={handleWidgetMove}
+          onWidgetResize={handleWidgetResize}
+          onWidgetDelete={handleWidgetDelete}
+          onWidgetToggleVisibility={handleWidgetToggleVisibility}
+          onWidgetEdit={handleWidgetEdit}
+          onAddWidget={handleAddWidget}
+          className="min-h-full"
+        />
+      </main>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import React, { ReactNode, useState, useRef, useCallback } from 'react';
+import React, { ReactNode, useState, useRef, useCallback, useEffect } from 'react';
 import { useDrag } from 'react-dnd';
 import { Widget } from '../../models/Widget';
 
@@ -9,46 +9,73 @@ export interface BaseWidgetProps {
   onDelete?: (id: string) => void;
   onToggleVisibility?: (id: string) => void;
   onEdit?: (id: string) => void;
+  onClick?: () => void;
   isEditing?: boolean;
   className?: string;
   children: ReactNode;
+  onDragStart?: (widgetId: string) => void;
+  onDragEnd?: (widgetId: string) => void;
+  draggedWidget?: string | null;
 }
 
 export const BaseWidget: React.FC<BaseWidgetProps> = ({
   widget,
   onMove,
   onResize,
-  onDelete,
-  onToggleVisibility,
-  onEdit,
+  onDelete: _onDelete,
+  onToggleVisibility: _onToggleVisibility,
+  onEdit: _onEdit,
+  onClick,
   isEditing = false,
   className = '',
   children,
+  onDragStart,
+  onDragEnd,
+  draggedWidget,
 }) => {
+  console.log(`🏗️ BaseWidget ${widget.id} rendered - Edit Mode: ${isEditing}`);
+  console.log(`🔧 BaseWidget ${widget.id} drag props:`, {
+    onDragStart: !!onDragStart,
+    onDragEnd: !!onDragEnd,
+    draggedWidget,
+    pointerEventsWillBe: draggedWidget && draggedWidget !== widget.id ? 'none' : 'auto'
+  });
+  // Force recompilation trigger
+
   const [showControls, setShowControls] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
+  const [isDragStarted, setIsDragStarted] = useState(false);
   const resizeRef = useRef<HTMLDivElement>(null);
 
-  const [{ isDragging }, drag] = useDrag(
-    () => ({
-      type: 'widget',
-      item: { id: widget.id, type: widget.type },
-      canDrag: isEditing && !isResizing,
-      collect: monitor => ({
-        isDragging: monitor.isDragging(),
-      }),
-      end: (item, monitor) => {
-        if (!monitor.didDrop()) return;
-        const delta = monitor.getDifferenceFromInitialOffset();
-        if (delta && onMove) {
-          const newX = Math.max(0, widget.position.x + delta.x);
-          const newY = Math.max(0, widget.position.y + delta.y);
-          onMove(widget.id, newX, newY);
-        }
-      },
+  const [{ isDragging }, drag] = useDrag({
+    type: 'widget',
+    item: { id: widget.id, type: widget.type },
+    canDrag: () => {
+      console.log(
+        `🔍 canDrag check for ${widget.id}: isEditing=${isEditing}, !isResizing=${!isResizing}, result=${isEditing && !isResizing}`
+      );
+      return isEditing && !isResizing;
+    },
+    collect: monitor => ({
+      isDragging: monitor.isDragging(),
     }),
-    [isEditing, widget.position, onMove, widget.id, widget.type, isResizing]
-  );
+  });
+
+  // Track drag state changes with useEffect
+  useEffect(() => {
+    if (isDragging && !isDragStarted) {
+      console.log(`🎯 Drag BEGIN for widget ${widget.id}:`, {
+        position: widget.position,
+      });
+      setIsDragStarted(true);
+      onDragStart?.(widget.id);
+    } else if (!isDragging && isDragStarted) {
+      console.log(`🎯 Drag END for widget ${widget.id}`);
+      setIsDragStarted(false);
+      onDragEnd?.(widget.id);
+      // Note: Position updates are now handled by the Dashboard drop target
+    }
+  }, [isDragging, isDragStarted, widget.id, widget.position, onDragStart, onDragEnd]);
 
   const handleResizeStart = useCallback(
     (e: React.MouseEvent) => {
@@ -92,6 +119,26 @@ export const BaseWidget: React.FC<BaseWidgetProps> = ({
     setShowControls(false);
   };
 
+  const handleClick = useCallback(
+    (e: React.MouseEvent) => {
+      console.log(`🖱️ Click on widget ${widget.id}`);
+      // Only trigger onClick if we're not dragging and not resizing
+      if (!isDragStarted && !isResizing && onClick) {
+        onClick();
+      }
+    },
+    [isDragStarted, isResizing, onClick]
+  );
+
+  const handleMouseDown = useCallback(
+    (e: React.MouseEvent) => {
+      console.log(
+        `⬇️ MouseDown on widget ${widget.id} - Edit Mode: ${isEditing}`
+      );
+    },
+    [widget.id, isEditing]
+  );
+
   const baseClasses = `
     relative bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700
     rounded-lg shadow-sm hover:shadow-md transition-all duration-200
@@ -107,18 +154,21 @@ export const BaseWidget: React.FC<BaseWidgetProps> = ({
       ref={drag}
       className={`${baseClasses} flex flex-col`}
       style={{
-        left: widget.position.x,
-        top: widget.position.y,
         width: widget.size.width,
         height: widget.size.height,
         position: 'absolute',
+        transform: `translate(${widget.position.x}px, ${widget.position.y}px)`,
+        // Disable pointer events for non-dragged widgets when any widget is being dragged
+        // This allows the dashboard drop zone to receive mouse events in "empty" areas
+        pointerEvents: draggedWidget && draggedWidget !== widget.id ? 'none' : 'auto',
       }}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
+      onMouseDown={handleMouseDown}
+      onClick={handleClick}
       data-widget-id={widget.id}
       data-widget-type={widget.type}
     >
-
       {/* Widget Header */}
       <div className="p-3 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">

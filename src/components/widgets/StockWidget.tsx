@@ -14,6 +14,13 @@ export const StockWidget: React.FC<StockWidgetProps> = ({
   apiKey,
   ...baseProps
 }) => {
+  // Debug: Log drag props
+  console.log(`🔧 StockWidget ${widget.id} drag props:`, {
+    onDragStart: !!baseProps.onDragStart,
+    onDragEnd: !!baseProps.onDragEnd,
+    draggedWidget: baseProps.draggedWidget
+  });
+
   const [stockData, setStockData] = useState<StockData[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

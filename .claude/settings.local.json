@@ -4,7 +4,14 @@
       "Bash(powershell:*)",
       "Bash(npm install)",
       "Bash(npm run lint)",
-      "Bash(npm test:*)"
+      "Bash(npm test:*)",
+      "Bash(npm run electron:dev:*)",
+      "Bash(npm run electron:*)",
+      "Bash(npm run build:*)",
+      "Bash(npm run build:main:*)",
+      "Bash(set NODE_ENV=development)",
+      "Bash(npx electron:*)",
+      "Bash(npm run dev:renderer:*)"
     ],
     "deny": [],
     "ask": []

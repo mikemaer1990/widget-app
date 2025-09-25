@@ -3,17 +3,10 @@ import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
 
 export default defineConfig({
-  plugins: [react({
-    include: "**/*.{jsx,tsx}",
-    fastRefresh: false,
-  })],
-  base: './',
+  plugins: [react()],
   build: {
     outDir: 'build/renderer',
     emptyOutDir: true,
-    rollupOptions: {
-      input: resolve(__dirname, 'public/index.html'),
-    },
   },
   resolve: {
     alias: {
@@ -27,7 +20,7 @@ export default defineConfig({
     },
   },
   server: {
-    port: 3000,
+    port: 3002,
     host: '0.0.0.0',
     strictPort: false,
   },

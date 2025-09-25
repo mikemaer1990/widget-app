@@ -83,10 +83,14 @@ export const ContextualToolbar: React.FC<ContextualToolbarProps> = ({
             onClick={() => onToggleVisibility?.(selectedWidget.id)}
             className="flex items-center gap-2 px-3 py-2 text-sm text-left hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md transition-colors"
           >
-            <span className={selectedWidget.isVisible ? "text-yellow-500" : "text-gray-500"}>
-              {selectedWidget.isVisible ? "👁" : "👁‍🗨"}
+            <span
+              className={
+                selectedWidget.isVisible ? 'text-yellow-500' : 'text-gray-500'
+              }
+            >
+              {selectedWidget.isVisible ? '👁' : '👁‍🗨'}
             </span>
-            {selectedWidget.isVisible ? "Hide Widget" : "Show Widget"}
+            {selectedWidget.isVisible ? 'Hide Widget' : 'Show Widget'}
           </button>
 
           <button
@@ -110,16 +114,20 @@ export const ContextualToolbar: React.FC<ContextualToolbarProps> = ({
       <div
         className="absolute w-3 h-3 bg-white dark:bg-gray-800 border-l border-t border-gray-200 dark:border-gray-700 transform rotate-45"
         style={{
-          left: toolbarPosition.left > selectedWidget.position.x + selectedWidget.size.width ?
-            -6 : // Left arrow (toolbar on right)
-            toolbarPosition.top === selectedWidget.position.y ?
-              12 : // Top arrow (toolbar below)
-              '50%', // Center arrow
-          top: toolbarPosition.left > selectedWidget.position.x + selectedWidget.size.width ?
-            20 : // Right side arrow
-            toolbarPosition.top < selectedWidget.position.y ?
-              '100%' : // Below arrow
-              -6, // Above arrow
+          left:
+            toolbarPosition.left >
+            selectedWidget.position.x + selectedWidget.size.width
+              ? -6 // Left arrow (toolbar on right)
+              : toolbarPosition.top === selectedWidget.position.y
+                ? 12 // Top arrow (toolbar below)
+                : '50%', // Center arrow
+          top:
+            toolbarPosition.left >
+            selectedWidget.position.x + selectedWidget.size.width
+              ? 20 // Right side arrow
+              : toolbarPosition.top < selectedWidget.position.y
+                ? '100%' // Below arrow
+                : -6, // Above arrow
         }}
       />
     </div>

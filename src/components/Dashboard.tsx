@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { DndProvider, useDrop } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { Widget, WidgetType } from '../models/Widget';
@@ -43,22 +43,91 @@ const DashboardContent: React.FC<DashboardProps> = ({
   className = '',
 }) => {
   const [selectedWidget, setSelectedWidget] = useState<string | null>(null);
+  const [draggedWidget, setDraggedWidget] = useState<string | null>(null);
 
-  const [{ isOver }, drop] = useDrop(
+  const dashboardRef = useRef<HTMLDivElement>(null);
+  const gridSize = preferences.dashboardLayout.gridSize;
+
+  const [{ isOver, canDrop }, drop] = useDrop(
     () => ({
       accept: 'widget',
-      drop: (_item: { id: string; type: string }, _monitor) => {
-        // This will be handled by the widget's end callback
-        return { moved: true };
+      canDrop: () => isEditMode,
+      drop: (item, monitor) => {
+        console.log('🎯 Dashboard drop triggered!', {
+          item,
+          canDrop: monitor.canDrop(),
+          isOver: monitor.isOver(),
+          didDrop: monitor.didDrop(),
+          clientOffset: monitor.getClientOffset(),
+          sourceClientOffset: monitor.getSourceClientOffset(),
+        });
+
+        // Handle drops on dashboard (removed monitor.didDrop() check for empty area support)
+        if (dashboardRef.current && onWidgetMove && item.id) {
+          const sourceOffset = monitor.getSourceClientOffset();
+          if (sourceOffset) {
+            // Get dashboard bounds
+            const dashboardRect = dashboardRef.current.getBoundingClientRect();
+
+            console.log('📍 Dashboard bounds:', {
+              dashboardRect,
+              sourceOffset,
+              dashboardElement: dashboardRef.current,
+            });
+
+            // Calculate new position based on mouse position relative to dashboard
+            const newX = Math.max(
+              0,
+              Math.round((sourceOffset.x - dashboardRect.left) / gridSize) *
+                gridSize
+            );
+            const newY = Math.max(
+              0,
+              Math.round((sourceOffset.y - dashboardRect.top) / gridSize) *
+                gridSize
+            );
+
+            console.log(
+              `📦 Dashboard drop: Moving widget ${item.id} to`,
+              { x: newX, y: newY },
+              `sourceOffset:`,
+              sourceOffset,
+              `dashboardRect:`,
+              dashboardRect
+            );
+            onWidgetMove(item.id, newX, newY);
+          }
+        }
+        return { droppedOnDashboard: true };
       },
-      collect: monitor => ({
-        isOver: monitor.isOver(),
-      }),
+      collect: monitor => {
+        const result = {
+          isOver: monitor.isOver(),
+          canDrop: monitor.canDrop(),
+        };
+
+        // Debug logging for drop zone states
+        if (result.isOver && result.canDrop) {
+          console.log('🔵 Drop zone ACTIVE:', result);
+        } else if (result.isOver) {
+          console.log('🟡 Over drop zone but canDrop is false:', result);
+        }
+
+        return result;
+      },
     }),
-    []
+    [widgets, onWidgetMove, isEditMode, gridSize]
   );
 
-  const gridSize = preferences.dashboardLayout.gridSize;
+  // Combine refs for the dashboard element
+  const combinedRef = useCallback(
+    (node: HTMLDivElement) => {
+      dashboardRef.current = node;
+      drop(node);
+    },
+    [drop]
+  );
+
   const showGrid = preferences.dashboardLayout.showGrid && isEditMode;
   const darkMode = preferences.dashboardLayout.darkMode;
 
@@ -99,6 +168,16 @@ const DashboardContent: React.FC<DashboardProps> = ({
     [isEditMode, onAddWidget, gridSize]
   );
 
+  const handleWidgetDragStart = useCallback((widgetId: string) => {
+    setDraggedWidget(widgetId);
+    console.log('🌍 Global drag started for widget:', widgetId);
+  }, []);
+
+  const handleWidgetDragEnd = useCallback((widgetId: string) => {
+    setDraggedWidget(null);
+    console.log('🌍 Global drag ended for widget:', widgetId);
+  }, []);
+
   const renderWidget = (widget: Widget) => {
     const commonProps = {
       key: widget.id,
@@ -109,65 +188,57 @@ const DashboardContent: React.FC<DashboardProps> = ({
       onDelete: onWidgetDelete,
       onToggleVisibility: onWidgetToggleVisibility,
       onEdit: onWidgetEdit,
+      onClick: () => handleWidgetClick(widget.id),
+      onDragStart: handleWidgetDragStart,
+      onDragEnd: handleWidgetDragEnd,
+      draggedWidget,
       className:
         selectedWidget === widget.id
           ? 'ring-2 ring-blue-500 ring-offset-2 shadow-lg transform scale-105'
           : '',
     };
 
-    const handleClick = () => handleWidgetClick(widget.id);
-
     switch (widget.type) {
       case 'stocks':
         return (
-          <div key={widget.id} onClick={handleClick}>
-            <StockWidget
-              {...commonProps}
-              widget={widget as Widget & { config: StockConfig }}
-              apiKey={preferences.apiKeys.alphaVantage}
-            />
-          </div>
+          <StockWidget
+            {...commonProps}
+            widget={widget as Widget & { config: StockConfig }}
+            apiKey={preferences.apiKeys.alphaVantage}
+          />
         );
 
       case 'weather':
         return (
-          <div key={widget.id} onClick={handleClick}>
-            <WeatherWidget
-              {...commonProps}
-              widget={widget as Widget & { config: WeatherConfig }}
-              apiKey={preferences.apiKeys.openWeatherMap}
-            />
-          </div>
+          <WeatherWidget
+            {...commonProps}
+            widget={widget as Widget & { config: WeatherConfig }}
+            apiKey={preferences.apiKeys.openWeatherMap}
+          />
         );
 
       case 'sports':
         return (
-          <div key={widget.id} onClick={handleClick}>
-            <SportsWidget
-              {...commonProps}
-              widget={widget as Widget & { config: SportsConfig }}
-            />
-          </div>
+          <SportsWidget
+            {...commonProps}
+            widget={widget as Widget & { config: SportsConfig }}
+          />
         );
 
       case 'quotes':
         return (
-          <div key={widget.id} onClick={handleClick}>
-            <QuotesWidget
-              {...commonProps}
-              widget={widget as Widget & { config: QuotesConfig }}
-            />
-          </div>
+          <QuotesWidget
+            {...commonProps}
+            widget={widget as Widget & { config: QuotesConfig }}
+          />
         );
 
       case 'daylight':
         return (
-          <div key={widget.id} onClick={handleClick}>
-            <DaylightWidget
-              {...commonProps}
-              widget={widget as Widget & { config: DaylightConfig }}
-            />
-          </div>
+          <DaylightWidget
+            {...commonProps}
+            widget={widget as Widget & { config: DaylightConfig }}
+          />
         );
 
       default:
@@ -200,20 +271,29 @@ const DashboardContent: React.FC<DashboardProps> = ({
     : {};
 
   const dashboardClasses = `
-    relative min-h-screen overflow-hidden
+    relative w-full h-full min-h-screen p-6
     ${darkMode ? 'dark bg-gray-900' : 'bg-gray-50'}
     ${isEditMode ? 'cursor-crosshair' : ''}
-    ${isOver && isEditMode ? 'bg-blue-50 dark:bg-blue-900' : ''}
+    ${isOver && canDrop && isEditMode ? 'bg-green-100 dark:bg-green-900 border-2 border-green-500 border-dashed' : ''}
+    ${isOver && !canDrop && isEditMode ? 'bg-red-100 dark:bg-red-900 border-2 border-red-500 border-dashed' : ''}
     ${className}
   `;
 
+  // Add debugging info
+  React.useEffect(() => {
+    if (isEditMode) {
+      console.log('🎛️  Dashboard states:', { isOver, canDrop, isEditMode });
+    }
+  }, [isOver, canDrop, isEditMode]);
+
   return (
     <div
-      ref={drop}
+      ref={combinedRef}
       className={dashboardClasses}
       style={gridStyle}
       onClick={handleDashboardClick}
       onDoubleClick={handleDashboardDoubleClick}
+      data-dashboard="true"
     >
       {/* Contextual Toolbar for Selected Widget */}
       {isEditMode && selectedWidget && (
@@ -227,20 +307,6 @@ const DashboardContent: React.FC<DashboardProps> = ({
 
       {/* Widgets */}
       {visibleWidgets.map(renderWidget)}
-
-
-      {/* Widget Count Display */}
-      {isEditMode && (
-        <div className="fixed top-4 right-4 z-50 bg-gray-800 text-white px-3 py-2 rounded-lg shadow-lg">
-          <div className="text-sm">
-            {visibleWidgets.length} widget
-            {visibleWidgets.length !== 1 ? 's' : ''}
-            {selectedWidget && (
-              <span className="ml-2 text-blue-300">• 1 selected</span>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* Empty State */}
       {visibleWidgets.length === 0 && (
